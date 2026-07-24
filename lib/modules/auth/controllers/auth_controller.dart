@@ -4,7 +4,8 @@ import 'package:mvcgetx/modules/auth/repositories/auth_repository.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
 
 class AuthController extends GetxController {
-  final AuthRepository _repo = AuthRepository();
+  final IAuthRepository _repo;
+  AuthController(this._repo);
   final isLoading = false.obs;
   final errMessage = "".obs;
   final usernametext = TextEditingController();

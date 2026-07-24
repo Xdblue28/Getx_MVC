@@ -4,7 +4,8 @@ import 'package:mvcgetx/modules/auth/repositories/auth_repository.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
 
 class SplashController extends GetxController {
-  final AuthRepository _repo = AuthRepository();
+  final IAuthRepository _repo;
+  SplashController({required this._repo});
 
   @override
   void onReady() {

@@ -28,178 +28,185 @@ class AddProductPage extends GetView<ProductController> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          child: Form(
-            key: controller.addFormKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                const Text(
-                  'Thông tin sản phẩm',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A3A5C),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Vui lòng điền đầy đủ thông tin bên dưới',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93)),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 20,
-                        offset: const Offset(0, 4),
+          child: Obx(() {
+            return IgnorePointer(
+              ignoring: controller.isLoading.value,
+              child: Form(
+                key: controller.addFormKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header
+                    const Text(
+                      'Thông tin sản phẩm',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A3A5C),
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Tên sản phẩm', isRequired: true),
-                      const SizedBox(height: 8),
-                      BaseTextfield(
-                        config: TextfieldConfigModel(
-                          controller: controller.addNameProduct,
-                          hintText: 'Nhập tên sản phẩm',
-                          isPassword: false,
-                          validator: (value) =>
-                              Validator.validateProductName(value),
-                          prefixIcon: Icons.inventory_2_outlined,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      _buildLabel('Mã sản phẩm', isRequired: true),
-                      const SizedBox(height: 8),
-                      BaseTextfield(
-                        config: TextfieldConfigModel(
-                          controller: controller.addCodeProduct,
-                          hintText: 'Nhập mã sản phẩm (VD: SP001)',
-                          isPassword: false,
-                          validator: (value) =>
-                              Validator.validateProductCode(value),
-                          prefixIcon: Icons.qr_code,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildLabel('Giá (VNĐ)', isRequired: true),
-                                const SizedBox(height: 8),
-                                BaseTextfield(
-                                  config: TextfieldConfigModel(
-                                    controller: controller.addPriceProduct,
-                                    hintText: '0',
-                                    isPassword: false,
-                                    validator: (value) =>
-                                        Validator.validatePrice(value),
-                                    prefixIcon: Icons.attach_money,
-                                    keyboardType: TextInputType.number,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildLabel('Số lượng', isRequired: true),
-                                const SizedBox(height: 8),
-                                BaseTextfield(
-                                  config: TextfieldConfigModel(
-                                    controller: controller.addStockProduct,
-                                    hintText: '0',
-                                    isPassword: false,
-                                    validator: (value) =>
-                                        Validator.validateStock(value),
-                                    prefixIcon: Icons.warehouse_outlined,
-                                    keyboardType: TextInputType.number,
-                                  ),
-                                ),
-                              ],
-                            ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Vui lòng điền đầy đủ thông tin bên dưới',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93)),
+                    ),
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 20,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      _buildLabel('Danh mục', isRequired: true),
-                      const SizedBox(height: 8),
-                      _buildCategoryDropdown(),
-                      const SizedBox(height: 16),
-                      _buildLabel('Trạng thái'),
-                      const SizedBox(height: 8),
-                      _buildStatusSelector(),
-                      const SizedBox(height: 16),
-                      _buildLabel('Mô tả sản phẩm', isRequired: true),
-                      const SizedBox(height: 8),
-                      BaseTextfield(
-                        config: TextfieldConfigModel(
-                          controller: controller.addDescription,
-                          hintText: 'Nhập mô tả sản phẩm...',
-                          isPassword: false,
-                          validator: (value) =>
-                              Validator.validateDescription(value),
-                          maxLines: 4,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildLabel('Tên sản phẩm', isRequired: true),
+                          const SizedBox(height: 8),
+                          BaseTextfield(
+                            config: TextfieldConfigModel(
+                              controller: controller.addNameProduct,
+                              hintText: 'Nhập tên sản phẩm',
+                              isPassword: false,
+                              validator: (value) =>
+                                  Validator.validateProductName(value),
+                              prefixIcon: Icons.inventory_2_outlined,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _buildLabel('Mã sản phẩm', isRequired: true),
+                          const SizedBox(height: 8),
+                          BaseTextfield(
+                            config: TextfieldConfigModel(
+                              controller: controller.addCodeProduct,
+                              hintText: 'Nhập mã sản phẩm (VD: SP001)',
+                              isPassword: false,
+                              validator: (value) =>
+                                  Validator.validateProductCode(value),
+                              prefixIcon: Icons.qr_code,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildLabel('Giá (VNĐ)', isRequired: true),
+                                    const SizedBox(height: 8),
+                                    BaseTextfield(
+                                      config: TextfieldConfigModel(
+                                        controller: controller.addPriceProduct,
+                                        hintText: '0',
+                                        isPassword: false,
+                                        validator: (value) =>
+                                            Validator.validatePrice(value),
+                                        prefixIcon: Icons.attach_money,
+                                        keyboardType: TextInputType.number,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildLabel('Số lượng', isRequired: true),
+                                    const SizedBox(height: 8),
+                                    BaseTextfield(
+                                      config: TextfieldConfigModel(
+                                        controller: controller.addStockProduct,
+                                        hintText: '0',
+                                        isPassword: false,
+                                        validator: (value) =>
+                                            Validator.validateStock(value),
+                                        prefixIcon: Icons.warehouse_outlined,
+                                        keyboardType: TextInputType.number,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildLabel('Danh mục', isRequired: true),
+                          const SizedBox(height: 8),
+                          _buildCategoryDropdown(),
+                          const SizedBox(height: 16),
+                          _buildLabel('Trạng thái'),
+                          const SizedBox(height: 8),
+                          _buildStatusSelector(),
+                          const SizedBox(height: 16),
+                          _buildLabel('Mô tả sản phẩm', isRequired: true),
+                          const SizedBox(height: 8),
+                          BaseTextfield(
+                            config: TextfieldConfigModel(
+                              controller: controller.addDescription,
+                              hintText: 'Nhập mô tả sản phẩm...',
+                              isPassword: false,
+                              validator: (value) =>
+                                  Validator.validateDescription(value),
+                              maxLines: 4,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _buildLabel('Link ảnh sản phẩm', isRequired: true),
+                          const SizedBox(height: 8),
+                          BaseTextfield(
+                            config: TextfieldConfigModel(
+                              controller: controller.addLinkImage,
+                              hintText: 'Đưa ảnh vô đây',
+                              isPassword: false,
+                              validator: (value) =>
+                                  Validator.validateImageLink(value),
+                              prefixIcon: Icons.image_outlined,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildImagePreview(),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      _buildLabel('Link ảnh sản phẩm', isRequired: true),
-                      const SizedBox(height: 8),
-                      BaseTextfield(
-                        config: TextfieldConfigModel(
-                          controller: controller.addLinkImage,
-                          hintText: 'Đưa ảnh vô đây',
-                          isPassword: false,
-                          validator: (value) =>
-                              Validator.validateImageLink(value),
-                          prefixIcon: Icons.image_outlined,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildImagePreview(),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Obx(() {
-                  return BaseButton(
-                    config: ButtonConfigModel(
-                      text: 'Tạo sản phẩm',
-                      isLoading: controller.isLoading.value,
-                      onpress: () {
-                        if (controller.addFormKey.currentState!.validate()) {
-                          if (controller.formSelectedCategory.value == null) {
-                            Get.snackbar(
-                              'Lỗi',
-                              'Vui lòng chọn danh mục',
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
-                            return;
-                          }
-                          controller.createProduct();
-                        }
-                      },
                     ),
-                  );
-                }),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
+                    const SizedBox(height: 24),
+                    Obx(() {
+                      return BaseButton(
+                        config: ButtonConfigModel(
+                          text: 'Tạo sản phẩm',
+                          isLoading: controller.isLoading.value,
+                          onpress: () {
+                            if (controller.addFormKey.currentState!
+                                .validate()) {
+                              if (controller.formSelectedCategory.value ==
+                                  null) {
+                                Get.snackbar(
+                                  'Lỗi',
+                                  'Vui lòng chọn danh mục',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                                return;
+                              }
+                              controller.createProduct();
+                            }
+                          },
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            );
+          }),
         ),
       ),
     );

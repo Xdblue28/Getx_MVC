@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:mvcgetx/modules/category/controllers/category_controller.dart';
 import 'package:mvcgetx/modules/category/models/category_model.dart';
-import 'package:mvcgetx/modules/category/repositories/category_repository.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 import 'package:mvcgetx/modules/home/repositories/product_repository.dart';
 
 class ProductController extends GetxController {
-  final ProductRepository _repo = ProductRepository();
-  final CategoryRepository _cate = CategoryRepository();
+  final IProductRepository _repo;
+  ProductController({required this._repo});
+
+  final CategoryController _categoryController = Get.find<CategoryController>();
+  List<CategoryModel> get categories => _categoryController.categories;
+  RxBool get isLoadingCategory => _categoryController.isLoading;
 
   final products = <ProductModel>[].obs;
   final filteredProducts = <ProductModel>[].obs;
   final isLoading = false.obs;
   final errorMessage = "".obs;
-  final categories = <CategoryModel>[].obs;
-  final isLoadingCategory = false.obs;
+
   final filterSelectedCategory = Rxn<CategoryModel>();
   final formSelectedCategory = Rxn<CategoryModel>();
   final selectedStatus = 1.obs;
@@ -44,7 +47,6 @@ class ProductController extends GetxController {
   void onInit() {
     super.onInit();
     loadProduct();
-    loadCategory();
   }
 
   @override
@@ -76,18 +78,6 @@ class ProductController extends GetxController {
       print("Lỗi xuất hiện là $e");
     } finally {
       isLoading.value = false;
-    }
-  }
-
-  Future<void> loadCategory() async {
-    try {
-      isLoadingCategory.value = true;
-      final result = await _cate.getCategory();
-      categories.assignAll(result);
-    } catch (e) {
-      print("Lỗi xuất hiện: $e");
-    } finally {
-      isLoadingCategory.value = false;
     }
   }
 
