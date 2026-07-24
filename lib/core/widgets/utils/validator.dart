@@ -39,7 +39,7 @@ class Validator {
     if (Validator.checkValid(value)) {
       return null;
     }
-    return "Code sản phẩm không hợp lệ";
+    return "Code sản phẩm không hợp lệ phải có đủ chữ và số";
   }
 
   static String? validatePrice(String? value) {
