@@ -53,18 +53,6 @@ class CartPage extends GetView<CartController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1A3A5C).withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.shopping_cart_outlined,
-                      size: 64,
-                      color: Color(0xFF1A3A5C),
-                    ),
-                  ),
                   const SizedBox(height: 20),
                   const Text(
                     'Giỏ hàng của bạn đang trống',
@@ -72,22 +60,6 @@ class CartPage extends GetView<CartController> {
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF1A3A5C),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Hãy chọn các sản phẩm bạn yêu thích và thêm vào giỏ nhé!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: 200,
-                    child: BaseButton(
-                      config: ButtonConfigModel(
-                        text: 'Tiếp tục mua sắm',
-                        onpress: () => Get.back(),
-                      ),
                     ),
                   ),
                 ],

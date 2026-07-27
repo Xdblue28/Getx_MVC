@@ -7,7 +7,7 @@ import 'package:mvcgetx/core/widgets/base/base_textfield.dart';
 import 'package:mvcgetx/core/widgets/models/button_config_model.dart';
 import 'package:mvcgetx/core/widgets/models/logo_config_model.dart';
 import 'package:mvcgetx/core/widgets/models/textfield_config_model.dart';
-import 'package:mvcgetx/core/widgets/utils/validator.dart';
+import 'package:mvcgetx/modules/auth/utils/validator.dart';
 import 'package:mvcgetx/modules/auth/controllers/auth_controller.dart';
 
 class LoginPage extends GetView<AuthController> {
@@ -36,8 +36,6 @@ class LoginPage extends GetView<AuthController> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // Tên app
                   const Text(
                     'ANTMART',
                     style: TextStyle(
@@ -53,8 +51,6 @@ class LoginPage extends GetView<AuthController> {
                     style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)),
                   ),
                   const SizedBox(height: 36),
-
-                  // Card chứa form
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
@@ -83,7 +79,6 @@ class LoginPage extends GetView<AuthController> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Password
                         BaseTextfield(
                           config: TextfieldConfigModel(
                             controller: controller.passwordtext,
@@ -95,8 +90,6 @@ class LoginPage extends GetView<AuthController> {
                           ),
                         ),
                         const SizedBox(height: 24),
-
-                        // Nút đăng nhập
                         Obx(() {
                           return BaseButton(
                             config: ButtonConfigModel(
@@ -104,10 +97,7 @@ class LoginPage extends GetView<AuthController> {
                               isLoading: controller.isLoading.value,
                               onpress: () {
                                 if (_formKey.currentState!.validate()) {
-                                  controller.login(
-                                    username: controller.usernametext.text,
-                                    password: controller.passwordtext.text,
-                                  );
+                                  controller.login();
                                 }
                               },
                             ),

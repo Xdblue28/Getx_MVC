@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:mvcgetx/core/network/api_client.dart';
 
 class BaseApiService {
+  final ApiClient apiClient;
+  BaseApiService({required this.apiClient});
   Future<T> getService<T>({
     required String path,
     Map<String, dynamic>? queryParamenters,
@@ -11,6 +13,11 @@ class BaseApiService {
         path,
         queryParameters: queryParamenters,
       );
+      // final mockNullResponse = Response(
+      //   requestOptions: RequestOptions(path: ''),
+      //   statusCode: 200,
+      //   data: null, // Cố tình truyền null ở đây
+      // );
       return _handleApi<T>(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
@@ -50,7 +57,12 @@ class BaseApiService {
     }
   }
 
-  T _handleApi<T>(Response response) {
+  T _handleApi<T>(Response? response) {
+    if (response == null || response.data == null) {
+      throw Exception(
+        'Server không trả về dữ liệu (Response null): ${response?.statusCode}.',
+      );
+    }
     if (response.statusCode == 200 || response.statusCode == 201) {
       return response.data as T;
     } else {

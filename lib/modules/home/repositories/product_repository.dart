@@ -37,6 +37,7 @@ class ProductRepositoryImpl implements IProductRepository {
   @override
   Future<List<ProductModel>> loadProduct() async {
     final response = await _apiService.getService(path: 'products');
+    // final dynamic response = null;
     final data = response['data'];
     final result = <ProductModel>[];
     for (var product in data) {

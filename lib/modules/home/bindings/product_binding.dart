@@ -9,8 +9,6 @@ import 'package:mvcgetx/modules/home/repositories/product_repository.dart';
 class ProductBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut(() => BaseApiService());
-
     Get.lazyPut<IProductRepository>(
       () => ProductRepositoryImpl(Get.find<BaseApiService>()),
     );
