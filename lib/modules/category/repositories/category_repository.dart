@@ -3,6 +3,8 @@ import 'package:mvcgetx/modules/category/models/category_model.dart';
 
 abstract class ICategoryRepository {
   Future<List<CategoryModel>> getCategory();
+  Future<void> CreateCategory(CategoryModel category);
+  Future<void> DeleteCategory(int id);
 }
 
 class CategoryRepositoryImpl implements ICategoryRepository {
@@ -18,6 +20,19 @@ class CategoryRepositoryImpl implements ICategoryRepository {
       result.add(CategoryModel.fromJson(category as Map<String, dynamic>));
     }
     return result;
+  }
+
+  @override
+  Future<void> CreateCategory(CategoryModel category) async {
+    await _apiService.postService(
+      path: 'categories',
+      data: {'id': 0, 'status': 1, 'name': category.name},
+    );
+  }
+
+  @override
+  Future<void> DeleteCategory(int id) async {
+    await _apiService.deleteService(path: 'categories/$id');
   }
 
   // Future<List<CategoryModel>> getCategory() async {

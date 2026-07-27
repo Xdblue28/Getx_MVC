@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mvcgetx/core/network/initialBindings/initial_binding.dart';
 import 'package:mvcgetx/modules/routes/app_route.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
 
@@ -21,6 +22,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       initialRoute: NameRoute.initial,
       getPages: AppRoute.pages,
+      initialBinding: InitialBinding(),
     );
   }
 }

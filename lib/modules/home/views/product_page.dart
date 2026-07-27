@@ -89,83 +89,99 @@ class ProductPage extends GetView<ProductController> {
           ),
         ],
       ),
+
       floatingActionButton: _floatButton(),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
+      body: Column(
+        children: [
+          _CategoryFilterBar(context),
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-        if (controller.errorMessage.value.isNotEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 12),
-                  Text(
-                    controller.errorMessage.value,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 14, color: Colors.red),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => controller.loadProduct(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A3A5C),
-                      foregroundColor: Colors.white,
+              if (controller.errorMessage.value.isNotEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 48,
+                          color: Colors.red,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          controller.errorMessage.value,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.red,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () => controller.loadProduct(),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1A3A5C),
+                            foregroundColor: Colors.white,
+                          ),
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
                     ),
-                    child: const Text('Thử lại'),
                   ),
-                ],
-              ),
-            ),
-          );
-        }
+                );
+              }
+              if (controller.products.isEmpty) {
+                return const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 48,
+                        color: Colors.grey,
+                      ),
+                      SizedBox(height: 12),
+                      Text(
+                        'Không có sản phẩm nào',
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                );
+              }
 
-        if (controller.products.isEmpty) {
-          return const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey),
-                SizedBox(height: 12),
-                Text(
-                  'Không có sản phẩm nào',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
+              if (controller.filteredProducts.isEmpty) {
+                return Center(child: Text("Không tìm thấy sản phẩm nào"));
+              }
+              return RefreshIndicator(
+                color: const Color(0xFF1A3A5C),
+                onRefresh: () async {
+                  await controller.loadProduct();
+                },
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(14),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.54,
+                  ),
+                  itemCount: controller.filteredProducts.length,
+                  itemBuilder: (context, index) {
+                    final product = controller.filteredProducts[index];
+                    return _cardProduct(context, product);
+                  },
                 ),
-              ],
-            ),
-          );
-        }
-
-        if (controller.filteredProducts.isEmpty) {
-          return Center(child: Text("Không tìm thấy sản phẩm nào"));
-        }
-
-        return RefreshIndicator(
-          color: const Color(0xFF1A3A5C),
-          onRefresh: () async {
-            await controller.loadProduct();
-          },
-
-          child: GridView.builder(
-            padding: const EdgeInsets.all(14),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 0.54,
-            ),
-            itemCount: controller.filteredProducts.length,
-            itemBuilder: (context, index) {
-              final product = controller.filteredProducts[index];
-              return _cardProduct(context, product);
-            },
+              );
+            }),
           ),
-        );
-      }),
+        ],
+      ),
     );
   }
 
@@ -347,7 +363,7 @@ class ProductPage extends GetView<ProductController> {
                           icon: Icons.delete_outline,
                           color: const Color(0xFFE53935),
                           onTap: () {
-                            controller.DeleteProduct(product.id);
+                            controller.deleteProduct(product.id);
                           },
                         ),
                         Container(
@@ -396,6 +412,66 @@ class ProductPage extends GetView<ProductController> {
       onPressed: () {
         Get.toNamed(NameRoute.addProduct);
       },
+    );
+  }
+
+  Widget _CategoryFilterBar(BuildContext context) {
+    return Container(
+      height: 44,
+      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      child: Obx(() {
+        final selectedCategory = controller.filterSelectedCategory.value;
+        if (controller.categoryController.categories.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: ActionChip(
+              label: const Text("+"),
+              backgroundColor: Colors.amber,
+              onPressed: () {},
+            ),
+          );
+        }
+        return ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: controller.categories.length + 2,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              final isSelected = selectedCategory == null;
+              return Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text("Tất cả"),
+                  selected: isSelected,
+                  selectedColor: Colors.amber,
+                  onSelected: (value) {
+                    controller.onSelectFilterCategory(null);
+                  },
+                ),
+              );
+            }
+            if (index == controller.categories.length + 1) {
+              return Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: ActionChip(label: const Text("+"), onPressed: () {}),
+              );
+            }
+            final category = controller.categories[index - 1];
+            final isSelected = selectedCategory?.id == category.id;
+            return Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(category.name),
+                selected: isSelected,
+                selectedColor: Colors.amber,
+
+                onSelected: (value) {
+                  controller.onSelectFilterCategory(category);
+                },
+              ),
+            );
+          },
+        );
+      }),
     );
   }
 }

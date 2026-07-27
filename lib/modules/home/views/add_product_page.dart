@@ -6,8 +6,8 @@ import 'package:mvcgetx/core/widgets/base/base_textfield.dart';
 import 'package:mvcgetx/core/widgets/models/button_config_model.dart';
 import 'package:mvcgetx/core/widgets/models/dropdown_config_model.dart';
 import 'package:mvcgetx/core/widgets/models/textfield_config_model.dart';
-import 'package:mvcgetx/core/widgets/utils/validator.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
+import 'package:mvcgetx/modules/home/utils/products_validator.dart';
 
 class AddProductPage extends GetView<ProductController> {
   AddProductPage({super.key});
@@ -75,7 +75,7 @@ class AddProductPage extends GetView<ProductController> {
                               hintText: 'Nhập tên sản phẩm',
                               isPassword: false,
                               validator: (value) =>
-                                  Validator.validateProductName(value),
+                                  ProductsValidator.validateProductName(value),
                               prefixIcon: Icons.inventory_2_outlined,
                             ),
                           ),
@@ -88,7 +88,7 @@ class AddProductPage extends GetView<ProductController> {
                               hintText: 'Nhập mã sản phẩm (VD: SP001)',
                               isPassword: false,
                               validator: (value) =>
-                                  Validator.validateProductCode(value),
+                                  ProductsValidator.validateProductCode(value),
                               prefixIcon: Icons.qr_code,
                             ),
                           ),
@@ -107,7 +107,9 @@ class AddProductPage extends GetView<ProductController> {
                                         hintText: '0',
                                         isPassword: false,
                                         validator: (value) =>
-                                            Validator.validatePrice(value),
+                                            ProductsValidator.validatePrice(
+                                              value,
+                                            ),
                                         prefixIcon: Icons.attach_money,
                                         keyboardType: TextInputType.number,
                                       ),
@@ -128,7 +130,9 @@ class AddProductPage extends GetView<ProductController> {
                                         hintText: '0',
                                         isPassword: false,
                                         validator: (value) =>
-                                            Validator.validateStock(value),
+                                            ProductsValidator.validateStock(
+                                              value,
+                                            ),
                                         prefixIcon: Icons.warehouse_outlined,
                                         keyboardType: TextInputType.number,
                                       ),
@@ -155,7 +159,7 @@ class AddProductPage extends GetView<ProductController> {
                               hintText: 'Nhập mô tả sản phẩm...',
                               isPassword: false,
                               validator: (value) =>
-                                  Validator.validateDescription(value),
+                                  ProductsValidator.validateDescription(value),
                               maxLines: 4,
                             ),
                           ),
@@ -168,7 +172,7 @@ class AddProductPage extends GetView<ProductController> {
                               hintText: 'Đưa ảnh vô đây',
                               isPassword: false,
                               validator: (value) =>
-                                  Validator.validateImageLink(value),
+                                  ProductsValidator.validateImageLink(value),
                               prefixIcon: Icons.image_outlined,
                             ),
                           ),
@@ -238,7 +242,7 @@ class AddProductPage extends GetView<ProductController> {
 
   Widget _buildCategoryDropdown() {
     return Obx(() {
-      if (controller.isLoadingCategory.value) {
+      if (controller.categoryController.isLoading.value) {
         return Container(
           height: 50,
           decoration: BoxDecoration(
@@ -285,7 +289,8 @@ class AddProductPage extends GetView<ProductController> {
           items: controller.categories,
           displayText: (category) => category.name,
           hintText: "chọn danh mục",
-          validator: (value) => Validator.validateCategory(value),
+          // validator: (value) => Validator.validateCategory(value),
+          validator: (value) => ProductsValidator.validateCategory(value),
           onChanged: (newValue) {
             if (newValue != null) controller.onSelectFormCategory(newValue);
           },

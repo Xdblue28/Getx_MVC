@@ -11,14 +11,14 @@ class AuthController extends GetxController {
   final usernametext = TextEditingController();
   final passwordtext = TextEditingController();
 
-  Future<void> login({
-    required String username,
-    required String password,
-  }) async {
+  Future<void> login() async {
     try {
       isLoading.value = true;
       errMessage.value = "";
-      await _repo.login(username: username, password: password);
+      await _repo.login(
+        username: usernametext.text,
+        password: passwordtext.text,
+      );
       print("[auth_controller]: đã gọi tới api login thành công");
       Get.offAllNamed(NameRoute.home);
       Get.snackbar(
@@ -34,7 +34,7 @@ class AuthController extends GetxController {
   }
 
   Future<void> logout() async {
-    await _repo.deleteToken();
+    await _repo.logout();
     Get.offAllNamed('/login');
   }
 }

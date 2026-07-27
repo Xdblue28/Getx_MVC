@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
-import 'package:hive/hive.dart';
+import 'package:mvcgetx/core/network/storage/token_storage.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
 
 class ApiClient {
@@ -19,19 +19,12 @@ class ApiClient {
   );
 
   Dio get dio => _dio;
-
-  void clearToken() {
-    final tokenBox = Hive.box('auth_Box');
-    tokenBox.delete('accessToken');
-    print("Đã xóa token trong box");
-  }
-
-  ApiClient() {
+  final ITokenStorage _iTokenStorage;
+  ApiClient({required this._iTokenStorage}) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          final tokenBox = Hive.box('auth_Box');
-          final String? accessToken = tokenBox.get('accessToken');
+          final String? accessToken = _iTokenStorage.getToken();
           if (accessToken != null && accessToken.isNotEmpty) {
             options.headers['authorization'] = 'Bearer $accessToken';
             print("Đính token vào đầu thành công");
@@ -40,10 +33,10 @@ class ApiClient {
           }
           return handler.next(options);
         },
-        onError: (DioException e, handler) {
+        onError: (DioException e, handler) async {
           if (e.response?.statusCode == 401) {
             print("Api hết hạn");
-            clearToken();
+            await _iTokenStorage.deleteToken();
             Get.offAllNamed(NameRoute.login);
             Get.snackbar(
               "Thông báo",
@@ -58,5 +51,3 @@ class ApiClient {
     );
   }
 }
-
-final apiClient = ApiClient();

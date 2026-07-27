@@ -9,9 +9,8 @@ class ProductController extends GetxController {
   final IProductRepository _repo;
   ProductController({required this._repo});
 
-  final CategoryController _categoryController = Get.find<CategoryController>();
-  List<CategoryModel> get categories => _categoryController.categories;
-  RxBool get isLoadingCategory => _categoryController.isLoading;
+  final CategoryController categoryController = Get.find<CategoryController>();
+  List<CategoryModel> get categories => categoryController.categories;
 
   final products = <ProductModel>[].obs;
   final filteredProducts = <ProductModel>[].obs;
@@ -67,6 +66,38 @@ class ProductController extends GetxController {
     super.onClose();
   }
 
+  ProductModel _buildRequestCreate() {
+    return ProductModel(
+      id: 0,
+      status: selectedStatus.value,
+      create_At: DateTime.now(),
+      update_At: DateTime.now(),
+      name: addNameProduct.text.trim(),
+      code: addCodeProduct.text.trim(),
+      price: double.tryParse(addPriceProduct.text.trim()) ?? 0.0,
+      stock: int.tryParse(addStockProduct.text.trim()) ?? 0,
+      description: addDescription.text.trim(),
+      linkImage: addLinkImage.text.trim(),
+      category: formSelectedCategory.value,
+    );
+  }
+
+  ProductModel _buildRequestUpdate(ProductModel product) {
+    return ProductModel(
+      id: product.id,
+      status: selectedStatus.value,
+      create_At: product.create_At,
+      update_At: DateTime.now(),
+      name: editNameProduct.text,
+      code: editCodeProduct.text,
+      price: double.tryParse(editPriceProduct.text.trim()) ?? 0.0,
+      stock: int.tryParse(editStockProduct.text.trim()) ?? 0,
+      description: editDescription.text,
+      linkImage: editLinkImage.text,
+      category: formSelectedCategory.value,
+    );
+  }
+
   Future<void> loadProduct() async {
     try {
       errorMessage.value = "";
@@ -76,6 +107,12 @@ class ProductController extends GetxController {
       applyFilter();
     } catch (e) {
       print("Lỗi xuất hiện là $e");
+      errorMessage.value = e.toString().replaceAll("Exception", "");
+      Get.snackbar(
+        "Lỗi Server",
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -87,25 +124,14 @@ class ProductController extends GetxController {
 
   void onSelectFilterCategory(CategoryModel? category) {
     filterSelectedCategory.value = category;
+    filterSelectedCategory.refresh();
     applyFilter();
   }
 
   Future<void> createProduct() async {
     try {
       isLoading.value = true;
-      final newProduct = ProductModel(
-        id: 0,
-        status: selectedStatus.value,
-        create_At: DateTime.now(),
-        update_At: DateTime.now(),
-        name: addNameProduct.text,
-        code: addCodeProduct.text,
-        price: double.tryParse(addPriceProduct.text.trim()) ?? 0.0,
-        stock: int.tryParse(addStockProduct.text.trim()) ?? 0,
-        description: addDescription.text,
-        linkImage: addLinkImage.text,
-        category: formSelectedCategory.value,
-      );
+      final newProduct = _buildRequestCreate();
       await _repo.createProduct(newProduct);
       clearForm();
       await loadProduct();
@@ -119,7 +145,7 @@ class ProductController extends GetxController {
     }
   }
 
-  Future<void> DeleteProduct(int id) async {
+  Future<void> deleteProduct(int id) async {
     try {
       isLoading.value = true;
       await _repo.deleteProduct(id);
@@ -137,19 +163,8 @@ class ProductController extends GetxController {
       errorMessage.value = "";
       isLoading.value = true;
 
-      final updatedProduct = ProductModel(
-        id: product.id,
-        status: selectedStatus.value,
-        create_At: product.create_At,
-        update_At: DateTime.now(),
-        name: editNameProduct.text,
-        code: editCodeProduct.text,
-        price: double.tryParse(editPriceProduct.text.trim()) ?? 0.0,
-        stock: int.tryParse(editStockProduct.text.trim()) ?? 0,
-        description: editDescription.text,
-        linkImage: editLinkImage.text,
-        category: formSelectedCategory.value,
-      );
+      final updatedProduct = _buildRequestUpdate(product);
+
       await _repo.editProduct(updatedProduct);
       await loadProduct();
       Get.back();

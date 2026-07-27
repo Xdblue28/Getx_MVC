@@ -25,7 +25,6 @@ class ProductModel {
     required this.linkImage,
     this.category,
   });
-
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       id: json['id'] as int? ?? 0,
