@@ -4,17 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:mvcgetx/modules/cart/controllers/cart_controller.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 
-/// Hiển thị bottom sheet cho phép chọn số lượng trước khi thêm vào giỏ hàng
 void showAddToCartDialog(ProductModel product) {
   final cartController = Get.find<CartController>();
   final quantity = 1.obs;
-
-  // Số lượng hiện tại trong giỏ
   final currentInCart = cartController.getItemQuantity(product.id);
-  // Số lượng tối đa có thể thêm
   final maxCanAdd = product.stock - currentInCart;
-
-  // Nếu hết hàng hoặc đã đầy giỏ
   if (product.stock <= 0) {
     Get.snackbar(
       "Hết hàng",
@@ -65,8 +59,6 @@ void showAddToCartDialog(ProductModel product) {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Thông tin sản phẩm
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -91,8 +83,6 @@ void showAddToCartDialog(ProductModel product) {
                 ),
               ),
               const SizedBox(width: 14),
-
-              // Tên + giá + tồn kho
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,8 +148,6 @@ void showAddToCartDialog(ProductModel product) {
           const SizedBox(height: 20),
           Container(height: 0.5, color: const Color(0xFFE8E8E8)),
           const SizedBox(height: 20),
-
-          // Bộ chọn số lượng
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -181,14 +169,12 @@ void showAddToCartDialog(ProductModel product) {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Nút giảm
                       _buildQuantityButton(
                         icon: Icons.remove,
                         onTap: quantity.value > 1
                             ? () => quantity.value--
                             : null,
                       ),
-                      // Hiển thị số lượng
                       Container(
                         width: 50,
                         alignment: Alignment.center,
@@ -217,8 +203,6 @@ void showAddToCartDialog(ProductModel product) {
           ),
 
           const SizedBox(height: 8),
-
-          // Hiển thị tạm tính
           Obx(() {
             final subtotal = NumberFormat.currency(
               locale: 'vi_VN',
@@ -236,8 +220,6 @@ void showAddToCartDialog(ProductModel product) {
           }),
 
           const SizedBox(height: 20),
-
-          // Nút thêm vào giỏ
           SizedBox(
             width: double.infinity,
             height: 48,

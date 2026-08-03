@@ -179,7 +179,6 @@ class CartPage extends GetView<CartController> {
       ),
       child: Row(
         children: [
-          // Ảnh sản phẩm
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Image.network(
@@ -201,7 +200,6 @@ class CartPage extends GetView<CartController> {
           ),
           const SizedBox(width: 12),
 
-          // Thông tin sản phẩm
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,7 +245,6 @@ class CartPage extends GetView<CartController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Tổng tiền mặt hàng này
                     Text(
                       itemTotal,
                       style: const TextStyle(
@@ -257,7 +254,6 @@ class CartPage extends GetView<CartController> {
                       ),
                     ),
 
-                    // Tăng giảm số lượng
                     Container(
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F6FA),
