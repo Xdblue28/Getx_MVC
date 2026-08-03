@@ -13,6 +13,12 @@ class BaseTextfield extends StatelessWidget {
       validator: config.validator,
       keyboardType: config.keyboardType,
       maxLines: config.maxLines,
+      focusNode: config.focusNode,
+      onFieldSubmitted: (value) {
+        FocusScope.of(context).requestFocus(config.nextFocusNode);
+      },
+      inputFormatters: [],
+
       style: TextStyle(fontSize: config.fontSize),
       decoration: InputDecoration(
         prefixIcon: config.prefixIcon != null

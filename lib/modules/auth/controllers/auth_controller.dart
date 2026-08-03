@@ -8,16 +8,18 @@ class AuthController extends GetxController {
   AuthController(this._repo);
   final isLoading = false.obs;
   final errMessage = "".obs;
-  final usernametext = TextEditingController();
-  final passwordtext = TextEditingController();
+  final usernameText = TextEditingController();
+  final passwordText = TextEditingController();
+  final FocusNode focusUsernameText = FocusNode();
+  final FocusNode focusPasswordText = FocusNode();
 
   Future<void> login() async {
     try {
       isLoading.value = true;
       errMessage.value = "";
       await _repo.login(
-        username: usernametext.text,
-        password: passwordtext.text,
+        username: usernameText.text,
+        password: passwordText.text,
       );
       print("[auth_controller]: đã gọi tới api login thành công");
       Get.offAllNamed(NameRoute.home);
@@ -27,7 +29,7 @@ class AuthController extends GetxController {
         backgroundColor: Colors.green,
       );
     } catch (e) {
-      Get.snackbar("Lỗi đăng nhập", e.toString().replaceAll("Exception", ""));
+      Get.snackbar("Lỗi đăng nhập", e.toString().replaceAll("Exception::", ""));
     } finally {
       isLoading.value = false;
     }

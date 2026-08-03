@@ -4,8 +4,7 @@ import 'package:mvcgetx/modules/auth/view/login_page.dart';
 import 'package:mvcgetx/modules/cart/bindings/cart_binding.dart';
 import 'package:mvcgetx/modules/cart/views/cart_page.dart';
 import 'package:mvcgetx/modules/home/bindings/product_binding.dart';
-import 'package:mvcgetx/modules/home/views/add_product_page.dart';
-import 'package:mvcgetx/modules/home/views/edit_product_page.dart';
+import 'package:mvcgetx/modules/home/views/form_product_page.dart';
 import 'package:mvcgetx/modules/home/views/product_page.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
 import 'package:mvcgetx/modules/splash/bindings/splash_binding.dart';
@@ -29,13 +28,8 @@ class AppRoute {
       binding: ProductBinding(),
     ),
     GetPage(
-      name: NameRoute.addProduct,
-      page: () => AddProductPage(),
-      binding: ProductBinding(),
-    ),
-    GetPage(
-      name: NameRoute.editProduct,
-      page: () => EditProductPage(),
+      name: NameRoute.formProduct,
+      page: () => FormProductPage(),
       binding: ProductBinding(),
     ),
     GetPage(

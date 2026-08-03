@@ -1,9 +1,14 @@
 import 'package:mvcgetx/core/network/base_service/base_api_service.dart';
+import 'package:mvcgetx/modules/home/models/paging_model.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 
 abstract class IProductRepository {
-  Future<List<ProductModel>> loadProduct();
-  Future<void> createProduct(ProductModel product);
+  Future<(List<ProductModel>, PagingModel?)> loadProduct({
+    int page = 1,
+    int limit = 10,
+    required int? categoryId,
+  });
+  Future<int> createProduct(ProductModel product);
   Future<void> deleteProduct(int id);
   Future<void> editProduct(ProductModel product);
 }
@@ -35,114 +40,85 @@ class ProductRepositoryImpl implements IProductRepository {
   //   }
   // }
   @override
-  Future<List<ProductModel>> loadProduct() async {
-    final response = await _apiService.getService(path: 'products');
-    // final dynamic response = null;
-    final data = response['data'];
-    final result = <ProductModel>[];
-    for (var product in data) {
-      result.add(ProductModel.fromJson(product as Map<String, dynamic>));
+  Future<(List<ProductModel>, PagingModel?)> loadProduct({
+    int page = 1,
+    int limit = 10,
+    required int? categoryId,
+  }) async {
+    final query = {'page': page, 'limit': limit};
+    if (categoryId != null) {
+      query['category_id'] = categoryId;
     }
-    return result;
-  }
-
-  // @override
-  // Future<void> createProduct(ProductModel product) async {
-  //   try {
-  //     final response = await apiClient.dio.post(
-  //       'products',
-  //       data: {
-  //         'name': product.name,
-  //         'code': product.code,
-  //         'price': product.price,
-  //         'stock': product.stock,
-  //         'description': product.description,
-  //         'image': product.linkImage,
-  //         'category_id': product.category?.id,
-  //       },
-  //     );
-  //     if (response.statusCode == 200) {
-  //       print("api tạo sản phẩm thành công");
-  //     } else {
-  //       throw Exception("Tạo sản phẩm thất bại rồi ông giáo ạ");
-  //     }
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
-
-  @override
-  Future<void> createProduct(ProductModel product) async {
-    await _apiService.postService(
+    final response = await _apiService.getService(
       path: 'products',
-      data: {
-        'name': product.name,
-        'code': product.code,
-        'price': product.price,
-        'stock': product.stock,
-        'description': product.description,
-        'image': product.linkImage,
-        'category_id': product.category?.id,
-      },
+      queryParamenters: query,
     );
+
+    final products = response['data'] != null
+        ? (response['data'] as List)
+              .map<ProductModel>(
+                (item) => ProductModel.fromJson(item as Map<String, dynamic>),
+              )
+              .toList()
+        : <ProductModel>[];
+
+    final pageData = response['page'] != null
+        ? PagingModel.fromJson(response as Map<String, dynamic>)
+        : null;
+    return (products, pageData);
   }
 
-  // @override
-  // Future<void> deleteProduct(int id) async {
-  //   try {
-  //     final response = await apiClient.dio.delete('products/$id');
-  //     if (response.statusCode == 200) {
-  //       print("api xóa sản phẩm thành công");
-  //     } else {
-  //       throw Exception("Mã lỗi: ${response.statusCode}");
-  //     }
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
   @override
-  Future<void> deleteProduct(int id) async {
-    await _apiService.deleteService(path: 'products/$id');
+  Future<int> createProduct(ProductModel product) async {
+    try {
+      final int response = await _apiService.postService<int>(
+        path: 'products',
+        data: {
+          'name': product.name,
+          'code': product.code,
+          'price': product.price,
+          'stock': product.stock,
+          'description': product.description,
+          'image': product.linkImage,
+          'category_id': product.category?.id,
+        },
+      );
+      return response;
+    } catch (e) {
+      rethrow;
+    }
   }
 
-  // @override
-  // Future<void> editProduct(ProductModel product) async {
-  //   try {
-  //     final respone = await apiClient.dio.put(
-  //       'products/${product.id}',
-  //       data: {
-  //         'name': product.name,
-  //         'code': product.code,
-  //         'price': product.price,
-  //         'stock': product.stock,
-  //         'description': product.description,
-  //         'image': product.linkImage,
-  //         'category_id': product.category?.id,
-  //       },
-  //     );
-  //     if (respone.statusCode == 200) {
-  //       print("Chỉnh sửa sản phẩm thành công");
-  //     } else {
-  //       throw Exception("Mã lỗi: ${respone.statusCode}");
-  //     }
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
+  @override
+  Future<bool> deleteProduct(int id) async {
+    try {
+      final bool response = await _apiService.deleteService<bool>(
+        path: 'products/$id',
+      );
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
 
   @override
-  Future<void> editProduct(ProductModel product) async {
-    await _apiService.putService(
-      path: 'products/${product.id}',
-      data: {
-        'name': product.name,
-        'code': product.code,
-        'price': product.price,
-        'stock': product.stock,
-        'description': product.description,
-        'image': product.linkImage,
-        'category_id': product.category?.id,
-      },
-    );
+  Future<bool> editProduct(ProductModel product) async {
+    try {
+      final response = await _apiService.putService<bool>(
+        path: 'products/${product.id}',
+        data: {
+          'name': product.name,
+          'code': product.code,
+          'price': product.price,
+          'stock': product.stock,
+          'description': product.description,
+          'image': product.linkImage,
+          'category_id': product.category?.id,
+        },
+      );
+      return response;
+    } catch (e) {
+      rethrow;
+    }
   }
 }

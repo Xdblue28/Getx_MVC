@@ -1,6 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:mvcgetx/core/network/api_client.dart';
 
+// class AppException implements Exception {
+//   final String message;
+//   final int? statusCode;
+//   final String? errorCode;
+//   AppException(this.message, {this.statusCode, this.errorCode});
+// }
+
 class BaseApiService {
   final ApiClient apiClient;
   BaseApiService({required this.apiClient});
@@ -36,22 +43,22 @@ class BaseApiService {
     }
   }
 
-  Future<void> deleteService<T>({required String path}) async {
+  Future<T> deleteService<T>({required String path}) async {
     try {
       final response = await apiClient.dio.delete(path);
-      return _handleApi(response);
+      return _handleApi<T>(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
   }
 
-  Future<void> putService<T>({
+  Future<T> putService<T>({
     required String path,
     required Map<String, dynamic>? data,
   }) async {
     try {
       final response = await apiClient.dio.put(path, data: data);
-      return _handleApi(response);
+      return _handleApi<T>(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -64,7 +71,36 @@ class BaseApiService {
       );
     }
     if (response.statusCode == 200 || response.statusCode == 201) {
-      return response.data as T;
+      final rawData = response.data;
+      if (T == int) {
+        if (rawData is Map) {
+          final value = rawData['data'];
+          if (value is num) {
+            return value.toInt() as T;
+          }
+          if (value is String) {
+            final parsedInt = int.tryParse(value);
+            if (parsedInt != null) return parsedInt as T;
+          }
+        }
+        throw Exception("Lỗi: Api trả về sai định dạng");
+      }
+      if (T == bool) {
+        if (rawData is Map) {
+          final value = rawData['data'];
+          if (value is bool) {
+            return value as T;
+          }
+        }
+        throw Exception("Lỗi: Api trả về sai định dạng");
+      }
+      print("Kieu dữ liệu T mong muốn: $T");
+      print("Kieu dữ liệu thuc tế Server trả về: ${rawData.runtimeType}");
+      print("Giá trị thực tế: $rawData");
+      // if(T == dynamic) {
+      //   if()
+      // }
+      return rawData as T;
     } else {
       throw Exception("Lỗi status code: ${response.statusCode}");
     }
@@ -72,6 +108,7 @@ class BaseApiService {
 
   Exception _handleDioError(DioException e) {
     String message = "Lỗi kết nối Server";
+    // int? statusCode = e.response?.statusCode;
     if (e.response != null) {
       final responseData = e.response?.data;
       if (responseData is Map && responseData.containsKey('message')) {
@@ -84,9 +121,22 @@ class BaseApiService {
         message = "Lỗi HTTP: ${e.response?.statusCode}";
       }
     } else {
-      message = e.message ?? "Không thể kết nối đến máy chủ";
+      // switch (e.type) {
+      //   case DioExceptionType.connectionTimeout:
+      //   case DioExceptionType.sendTimeout:
+      //   case DioExceptionType.receiveTimeout:
+      //     message = "Thời gian kết nối hết hạn, vui lòng kết nối lại mạng";
+      //     break;
+      //   case DioExceptionType.connectionError:
+      //     message = "Không có kết nối Internet";
+      //     break;
+      //   default:
+      //     message = "Lỗi khác";
+      //     break;
+      // }
+      throw Exception("Vui lòng kiểm tra lại kết nối mạng");
     }
-
+    // return AppException(message, statusCode: statusCode);
     return Exception(message);
   }
 }
