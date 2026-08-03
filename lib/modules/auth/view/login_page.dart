@@ -69,7 +69,9 @@ class LoginPage extends GetView<AuthController> {
                         // Username
                         BaseTextfield(
                           config: TextfieldConfigModel(
-                            controller: controller.usernametext,
+                            focusNode: controller.focusUsernameText,
+                            nextFocusNode: controller.focusPasswordText,
+                            controller: controller.usernameText,
                             hintText: 'Tên đăng nhập',
                             isPassword: false,
                             validator: (value) =>
@@ -81,7 +83,8 @@ class LoginPage extends GetView<AuthController> {
 
                         BaseTextfield(
                           config: TextfieldConfigModel(
-                            controller: controller.passwordtext,
+                            focusNode: controller.focusPasswordText,
+                            controller: controller.passwordText,
                             hintText: 'Mật khẩu',
                             isPassword: true,
                             validator: (value) =>

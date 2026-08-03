@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class TextfieldConfigModel {
   final TextEditingController controller;
@@ -16,12 +17,16 @@ class TextfieldConfigModel {
   final Color hintColor;
   final TextInputType? keyboardType;
   final int maxLines;
-
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
+  final TextInputFormatter? inputFormatter;
   TextfieldConfigModel({
     required this.controller,
     required this.hintText,
     required this.isPassword,
     required this.validator,
+    this.focusNode,
+    this.nextFocusNode,
     this.prefixIcon,
     this.prefixIconColor = const Color(0xFF1A3A5C),
     this.prefixIconSize = 20,
@@ -33,5 +38,6 @@ class TextfieldConfigModel {
     this.hintColor = const Color(0xFFB0B0B0),
     this.keyboardType,
     this.maxLines = 1,
+    this.inputFormatter,
   });
 }

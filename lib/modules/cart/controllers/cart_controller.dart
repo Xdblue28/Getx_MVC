@@ -7,8 +7,7 @@ import 'package:mvcgetx/modules/home/models/product_model.dart';
 class CartController extends GetxController {
   final cartItems = <CartModel>[].obs;
   late Box _cartBox;
-  int get totalItems => cartItems.fold<int>(0, (sum, item) => sum + item.count);
-  int get totalUniqueItems => cartItems.length;
+  int get totalItems => cartItems.length;
   double get totalPrice => cartItems.fold<double>(
     0.0,
     (sum, item) => sum + (item.price * item.count),
@@ -48,13 +47,17 @@ class CartController extends GetxController {
     }
   }
 
-  void addProduct(ProductModel product) {
+  void addProductToCart(ProductModel product, int quantity) {
+    if (quantity <= 0) {
+      return;
+    }
+
     if (product.stock <= 0) {
       Get.snackbar(
-        "Thông báo",
-        "Sản phẩm ${product.name} hiện đang hết hàng",
+        "Không thể thêm",
+        "Sản phẩm \"${product.name}\" đã hết hàng",
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orangeAccent,
+        backgroundColor: const Color(0xFFE53935),
         colorText: Colors.white,
         margin: const EdgeInsets.all(12),
         duration: const Duration(seconds: 2),
@@ -64,99 +67,123 @@ class CartController extends GetxController {
 
     final index = cartItems.indexWhere((item) => item.id == product.id);
 
-    if (index != -1) {
-      final currentCartItem = cartItems[index];
-      if (currentCartItem.count >= product.stock) {
+    if (index >= 0) {
+      final currentCount = cartItems[index].count;
+      final newCount = currentCount + quantity;
+
+      if (newCount > product.stock) {
         Get.snackbar(
-          "Cảnh báo",
-          "Số lượng trong giỏ hàng đã đạt giới hạn tồn kho (${product.stock})",
+          "Vượt tồn kho",
+          "Số lượng vượt quá tồn kho (còn ${product.stock}, đã có $currentCount trong giỏ)",
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.orangeAccent,
+          backgroundColor: const Color(0xFFFF9800),
           colorText: Colors.white,
           margin: const EdgeInsets.all(12),
           duration: const Duration(seconds: 2),
         );
         return;
       }
-      currentCartItem.count++;
+
+      cartItems[index].count = newCount;
       cartItems.refresh();
-      _saveCartToHive();
-
-      Get.snackbar(
-        "Thành công",
-        "Đã tăng số lượng ${product.name} lên ${currentCartItem.count}",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF1A3A5C),
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(12),
-        duration: const Duration(seconds: 2),
-      );
     } else {
-      final cartAdd = CartModel(
-        id: product.id,
-        name: product.name,
-        code: product.code,
-        price: product.price,
-        stock: product.stock,
-        linkImage: product.linkImage,
-        description: product.description,
-        count: 1,
-      );
-      cartItems.add(cartAdd);
-      _saveCartToHive();
+      if (quantity > product.stock) {
+        Get.snackbar(
+          "Vượt tồn kho",
+          "Số lượng vượt quá tồn kho (còn ${product.stock} sản phẩm)",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xFFFF9800),
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(12),
+          duration: const Duration(seconds: 2),
+        );
+        return;
+      }
 
-      Get.snackbar(
-        "Thành công",
-        "Đã thêm ${product.name} vào giỏ hàng",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF1A3A5C),
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(12),
-        duration: const Duration(seconds: 2),
+      cartItems.add(
+        CartModel(
+          id: product.id,
+          name: product.name,
+          code: product.code,
+          price: product.price,
+          stock: product.stock,
+          linkImage: product.linkImage,
+          description: product.description,
+          count: quantity,
+        ),
       );
     }
+
+    _saveCartToHive();
+
+    Get.snackbar(
+      "Thành công",
+      "Đã thêm \"${product.name}\" x$quantity vào giỏ hàng",
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: const Color(0xFF4CAF50),
+      colorText: Colors.white,
+      margin: const EdgeInsets.all(12),
+      duration: const Duration(seconds: 2),
+      icon: const Padding(
+        padding: EdgeInsets.only(left: 8),
+        child: Icon(Icons.check_circle, color: Colors.white),
+      ),
+    );
+  }
+
+  void removeItem(CartModel item) {
+    cartItems.removeWhere((e) => e.id == item.id);
+    _saveCartToHive();
   }
 
   void increaseQuantity(CartModel item) {
-    if (item.count >= item.stock) {
+    final index = cartItems.indexWhere((e) => e.id == item.id);
+    if (index < 0) return;
+
+    if (cartItems[index].count >= cartItems[index].stock) {
       Get.snackbar(
-        "Cảnh báo",
-        "Số lượng đã đạt tồn kho tối đa (${item.stock})",
+        "Đã đạt giới hạn",
+        "Tồn kho chỉ còn ${cartItems[index].stock} sản phẩm",
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orangeAccent,
+        backgroundColor: const Color(0xFFFF9800),
         colorText: Colors.white,
         margin: const EdgeInsets.all(12),
+        duration: const Duration(seconds: 2),
       );
       return;
     }
-    item.count++;
+
+    cartItems[index].count++;
     cartItems.refresh();
     _saveCartToHive();
   }
 
   void decreaseQuantity(CartModel item) {
-    if (item.count > 1) {
-      item.count--;
-      cartItems.refresh();
-      _saveCartToHive();
+    final index = cartItems.indexWhere((e) => e.id == item.id);
+    if (index < 0) return;
+
+    if (cartItems[index].count <= 1) {
+      cartItems.removeAt(index);
     } else {
-      removeItem(item);
+      cartItems[index].count--;
+      cartItems.refresh();
     }
+    _saveCartToHive();
   }
 
-  void removeItem(CartModel item) {
-    cartItems.removeWhere((element) => element.id == item.id);
-    _saveCartToHive();
-    Get.snackbar(
-      "Thông báo",
-      "Đã xóa ${item.name} khỏi giỏ hàng",
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(12),
-    );
+  int getItemQuantity(int productId) {
+    final index = cartItems.indexWhere((e) => e.id == productId);
+    if (index < 0) return 0;
+    return cartItems[index].count;
   }
 
   void clearCart() {
     cartItems.clear();
     _saveCartToHive();
+  }
+
+  void clearItemSelect(ProductModel product) {
+    final index = cartItems.indexWhere((e) => e.id == product.id);
+    cartItems.removeAt(index);
   }
 }

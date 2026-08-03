@@ -23,16 +23,28 @@ class CategoryRepositoryImpl implements ICategoryRepository {
   }
 
   @override
-  Future<void> CreateCategory(CategoryModel category) async {
-    await _apiService.postService(
-      path: 'categories',
-      data: {'id': 0, 'status': 1, 'name': category.name},
-    );
+  Future<int> CreateCategory(CategoryModel category) async {
+    try {
+      final response = await _apiService.postService<int>(
+        path: 'categories',
+        data: {'id': 0, 'status': 1, 'name': category.name},
+      );
+      return response;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   @override
-  Future<void> DeleteCategory(int id) async {
-    await _apiService.deleteService(path: 'categories/$id');
+  Future<bool> DeleteCategory(int id) async {
+    try {
+      final response = await _apiService.deleteService<bool>(
+        path: 'categories/$id',
+      );
+      return response;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   // Future<List<CategoryModel>> getCategory() async {
