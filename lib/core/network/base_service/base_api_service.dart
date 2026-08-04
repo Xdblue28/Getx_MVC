@@ -94,9 +94,6 @@ class BaseApiService {
         }
         throw Exception("Lỗi: Api trả về sai định dạng");
       }
-      print("Kieu dữ liệu T mong muốn: $T");
-      print("Kieu dữ liệu thuc tế Server trả về: ${rawData.runtimeType}");
-      print("Giá trị thực tế: $rawData");
       // if(T == dynamic) {
       //   if()
       // }

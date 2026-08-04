@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import 'package:get/get.dart';
-import 'package:mvcgetx/modules/cart/controllers/cart_controller.dart';
+import 'package:mvcgetx/modules/cart/models/cart_model.dart';
 import 'package:mvcgetx/modules/category/controllers/category_controller.dart';
 import 'package:mvcgetx/modules/category/models/category_model.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
@@ -12,7 +13,6 @@ class ProductController extends GetxController {
   ProductController({required this._repo});
 
   final CategoryController categoryController = Get.find<CategoryController>();
-  final CartController cartController = Get.find<CartController>();
   List<CategoryModel> get categories => categoryController.categories;
 
   final products = <ProductModel>[].obs;
@@ -26,15 +26,22 @@ class ProductController extends GetxController {
 
   final searchProduct = TextEditingController();
 
+  //An note: cho nay phan trang
   int currentPage = 1;
   final int limit = 10;
   final isLoadingMore = false.obs;
   bool hasMore = true;
 
+  //An note: cho nay xu ly cart cho product controller
+  final tempQuantity = 1.obs;
+  final tempCartList = <CartModel>[].obs;
+  final hiveCartCount = 0.obs;
+
   @override
   void onInit() {
     super.onInit();
     loadProduct();
+    refreshHiveCartCount();
   }
 
   @override
@@ -145,5 +152,93 @@ class ProductController extends GetxController {
   void clearSearch() {
     searchProduct.clear();
     applyFilter();
+  }
+
+  //logic cho temp cart
+  int get totalItem => hiveCartCount.value + tempCartList.length;
+
+  void refreshHiveCartCount() {
+    try {
+      final box = Hive.box('cart_Box');
+      final List<dynamic> rawList = box.get('cart_items', defaultValue: []);
+      hiveCartCount.value = rawList.length;
+    } catch (e) {
+      hiveCartCount.value = 0;
+    }
+  }
+
+  void addProductToCart(ProductModel product, int quantity) {
+    if (quantity <= 0) return;
+    if (product.stock <= 0) {
+      Get.snackbar(
+        "Không thể thêm",
+        "Sản phẩm ${product.name} đã hết hàng",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+      );
+      return;
+    }
+    final index = tempCartList.indexWhere((item) => item.id == product.id);
+    if (index >= 0) {
+      final currentCount = tempCartList[index].count;
+      final newCount = currentCount + quantity;
+      tempCartList.refresh();
+      if (newCount > product.stock) {
+        Get.snackbar(
+          "Vuợt tồn kho",
+          "Số lượng vượt quá tồn khi (Còn ${product.stock})",
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+
+      tempCartList[index].count = newCount;
+    } else {
+      if (quantity > product.stock) {
+        Get.snackbar(
+          "Vuợt tồn kho",
+          "Số lượng vượt quá tồn khi (Còn ${product.stock})",
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+      tempCartList.add(
+        CartModel(
+          id: product.id,
+          name: product.name,
+          code: product.code,
+          price: product.price,
+          stock: product.stock,
+          linkImage: product.linkImage,
+          description: product.description,
+          count: quantity,
+        ),
+      );
+      // print(
+      //   "danh sach sau khi them la: ${tempCartList.map((e) => '${e.name} (x${e.count})').toList()}",
+      // );
+    }
+  }
+
+  void resetQuantity() {
+    tempQuantity.value = 1;
+  }
+
+  void increaseQuantity(int stock) {
+    if (tempQuantity.value < stock) {
+      tempQuantity.value++;
+    } else {
+      Get.snackbar(
+        "Đã đạt giới hạn",
+        "Số lượng tồn kho không đủ: $stock",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  void decreaseQuantity() {
+    if (tempQuantity.value > 1) {
+      tempQuantity.value--;
+    }
   }
 }

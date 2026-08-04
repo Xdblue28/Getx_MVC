@@ -205,9 +205,6 @@ class CardProduct extends GetView<ProductController> {
                               onConfirm: () {
                                 Get.back();
                                 controller.deleteProduct(product.id);
-                                controller.cartController.clearItemSelect(
-                                  product,
-                                );
                               },
                             );
                           },

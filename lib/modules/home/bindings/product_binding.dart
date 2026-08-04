@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:mvcgetx/core/network/base_service/base_api_service.dart';
-import 'package:mvcgetx/modules/cart/controllers/cart_controller.dart';
 import 'package:mvcgetx/modules/category/controllers/category_controller.dart';
 import 'package:mvcgetx/modules/category/repositories/category_repository.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
@@ -17,7 +16,6 @@ class ProductBinding extends Bindings {
       () => CategoryRepositoryImpl(Get.find<BaseApiService>()),
     );
     Get.lazyPut(() => ProductController(repo: Get.find<IProductRepository>()));
-    Get.lazyPut(() => CartController(), fenix: true);
     Get.lazyPut(() => CategoryController(Get.find()));
     Get.lazyPut(() => ProductEditAddController(repo: Get.find()));
   }

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:mvcgetx/modules/cart/controllers/cart_controller.dart';
+import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 
 void showAddToCartDialog(ProductModel product) {
-  final cartController = Get.find<CartController>();
-  final quantity = 1.obs;
-  final currentInCart = cartController.getItemQuantity(product.id);
-  final maxCanAdd = product.stock - currentInCart;
+  final productController = Get.find<ProductController>();
   if (product.stock <= 0) {
     Get.snackbar(
       "Hết hàng",
@@ -20,19 +17,7 @@ void showAddToCartDialog(ProductModel product) {
     );
     return;
   }
-
-  if (maxCanAdd <= 0) {
-    Get.snackbar(
-      "Đã đạt giới hạn",
-      "Bạn đã thêm tối đa ${product.stock} sản phẩm này vào giỏ",
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xFFFF9800),
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(12),
-    );
-    return;
-  }
-
+  productController.resetQuantity();
   final formattedPrice = NumberFormat.currency(
     locale: 'vi_VN',
     symbol: 'đ',
@@ -49,7 +34,7 @@ void showAddToCartDialog(ProductModel product) {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Thanh kéo
+          // Thanh kéo indicator
           Container(
             width: 40,
             height: 4,
@@ -62,7 +47,6 @@ void showAddToCartDialog(ProductModel product) {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Ảnh sản phẩm
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.network(
@@ -127,16 +111,6 @@ void showAddToCartDialog(ProductModel product) {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        if (currentInCart > 0) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            '(đã có $currentInCart trong giỏ)',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF8E8E93),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ],
@@ -160,6 +134,7 @@ void showAddToCartDialog(ProductModel product) {
                 ),
               ),
               Obx(() {
+                final currentQty = productController.tempQuantity.value;
                 return Container(
                   decoration: BoxDecoration(
                     color: const Color(0xFFF5F6FA),
@@ -171,8 +146,8 @@ void showAddToCartDialog(ProductModel product) {
                     children: [
                       _buildQuantityButton(
                         icon: Icons.remove,
-                        onTap: quantity.value > 1
-                            ? () => quantity.value--
+                        onTap: currentQty > 1
+                            ? () => productController.decreaseQuantity()
                             : null,
                       ),
                       Container(
@@ -180,7 +155,7 @@ void showAddToCartDialog(ProductModel product) {
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          '${quantity.value}',
+                          '$currentQty',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -188,11 +163,12 @@ void showAddToCartDialog(ProductModel product) {
                           ),
                         ),
                       ),
-                      // Nút tăng
                       _buildQuantityButton(
                         icon: Icons.add,
-                        onTap: quantity.value < maxCanAdd
-                            ? () => quantity.value++
+                        onTap: currentQty < product.stock
+                            ? () => productController.increaseQuantity(
+                                product.stock,
+                              )
                             : null,
                       ),
                     ],
@@ -208,7 +184,7 @@ void showAddToCartDialog(ProductModel product) {
               locale: 'vi_VN',
               symbol: 'đ',
               decimalDigits: 0,
-            ).format(product.price * quantity.value);
+            ).format(product.price * productController.tempQuantity.value);
 
             return Align(
               alignment: Alignment.centerRight,
@@ -220,14 +196,17 @@ void showAddToCartDialog(ProductModel product) {
           }),
 
           const SizedBox(height: 20),
+
           SizedBox(
             width: double.infinity,
             height: 48,
             child: ElevatedButton.icon(
               onPressed: () {
-                final qty = quantity.value;
+                productController.addProductToCart(
+                  product,
+                  productController.tempQuantity.value,
+                );
                 Get.back();
-                cartController.addProductToCart(product, qty);
               },
               icon: const Icon(Icons.add_shopping_cart, size: 20),
               label: const Text(

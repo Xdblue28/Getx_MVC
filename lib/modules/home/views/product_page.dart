@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:mvcgetx/modules/cart/controllers/cart_controller.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/views/card_product.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
@@ -49,14 +48,11 @@ class ProductPage extends GetView<ProductController> {
         ),
         actions: [
           Obx(() {
-            final cartController = Get.find<CartController>();
-            final totalItems = cartController.totalItems;
-
             return Badge(
-              isLabelVisible: totalItems > 0,
+              isLabelVisible: controller.totalItem > 0,
               backgroundColor: Colors.redAccent,
               label: Text(
-                totalItems > 99 ? '99+' : '$totalItems',
+                controller.totalItem > 99 ? '99+' : '${controller.totalItem}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 10,
@@ -67,7 +63,12 @@ class ProductPage extends GetView<ProductController> {
                 icon: const Icon(Icons.shopping_cart_outlined),
                 color: const Color.fromARGB(255, 253, 253, 253),
                 tooltip: 'Giỏ hàng',
-                onPressed: () => Get.toNamed(NameRoute.cart),
+                onPressed: () {
+                  final tempList = controller.tempCartList.toList();
+                  controller.tempCartList.clear();
+                  Get.toNamed(NameRoute.cart, arguments: tempList)
+                      ?.then((_) => controller.refreshHiveCartCount());
+                },
               ),
             );
           }),
