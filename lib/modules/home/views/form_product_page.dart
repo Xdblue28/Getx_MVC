@@ -17,8 +17,6 @@ class FormProductPage extends GetView<ProductEditAddController> {
   @override
   Widget build(BuildContext context) {
     final isEditProduct = Get.arguments['isEdit'];
-
-    // final CartController cartController = Get.find<CartController>();
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
       appBar: AppBar(
