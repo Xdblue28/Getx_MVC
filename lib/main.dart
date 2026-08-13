@@ -10,7 +10,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   await Hive.openBox('auth_Box');
-  await Hive.openBox('cart_Box');
+  final cartBox = await Hive.openBox('cart_Box');
+  await cartBox.clear();
   runApp(const MyApp());
 }
 
@@ -26,3 +27,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+

@@ -20,6 +20,7 @@ class TextfieldConfigModel {
   final FocusNode? focusNode;
   final FocusNode? nextFocusNode;
   final TextInputFormatter? inputFormatter;
+  final VoidCallback? ontap;
   TextfieldConfigModel({
     required this.controller,
     required this.hintText,
@@ -39,5 +40,6 @@ class TextfieldConfigModel {
     this.keyboardType,
     this.maxLines = 1,
     this.inputFormatter,
+    this.ontap,
   });
 }

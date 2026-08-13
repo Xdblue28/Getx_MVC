@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:mvcgetx/modules/category/views/show_add_category.dart';
+import 'package:mvcgetx/modules/home/controllers/form_product_argument.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/views/card_product.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
@@ -63,11 +65,19 @@ class ProductPage extends GetView<ProductController> {
                 icon: const Icon(Icons.shopping_cart_outlined),
                 color: const Color.fromARGB(255, 253, 253, 253),
                 tooltip: 'Giỏ hàng',
-                onPressed: () {
+                onPressed: () async {
+                  Get.closeAllSnackbars();
+
                   final tempList = controller.tempCartList.toList();
                   controller.tempCartList.clear();
-                  Get.toNamed(NameRoute.cart, arguments: tempList)
-                      ?.then((_) => controller.refreshHiveCartCount());
+                  final result = await Get.toNamed(
+                    NameRoute.cart,
+                    arguments: {
+                      'tempList': tempList,
+                      'deletedIds': controller.tempCartDeleteList.toList(),
+                    },
+                  );
+                  controller.updateCartFromBack(result);
                 },
               ),
             );
@@ -231,7 +241,10 @@ class ProductPage extends GetView<ProductController> {
       backgroundColor: const Color(0xFF1A3A5C),
       child: const Icon(Icons.add, color: Color.fromARGB(255, 229, 231, 232)),
       onPressed: () {
-        Get.toNamed(NameRoute.formProduct, arguments: {"isEdit": false});
+        Get.toNamed(
+          NameRoute.formProduct,
+          arguments: FormProductArgument(isEdit: false),
+        );
       },
     );
   }
@@ -242,13 +255,18 @@ class ProductPage extends GetView<ProductController> {
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
       child: Obx(() {
         final selectedCategory = controller.filterSelectedCategory.value;
-        if (controller.categoryController.categories.isEmpty) {
+        if (controller.categories.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: ActionChip(
               label: const Text("+"),
               backgroundColor: Colors.amber,
-              onPressed: () {},
+              onPressed: () {
+                Get.bottomSheet(
+                  const ShowAddCategory(),
+                  isScrollControlled: true,
+                );
+              },
             ),
           );
         }
@@ -273,7 +291,15 @@ class ProductPage extends GetView<ProductController> {
             if (index == controller.categories.length + 1) {
               return Padding(
                 padding: EdgeInsets.only(right: 8),
-                child: ActionChip(label: const Text("+"), onPressed: () {}),
+                child: ActionChip(
+                  label: const Text("+"),
+                  onPressed: () {
+                    Get.bottomSheet(
+                      const ShowAddCategory(),
+                      isScrollControlled: true,
+                    );
+                  },
+                ),
               );
             }
             final category = controller.categories[index - 1];

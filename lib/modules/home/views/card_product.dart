@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:mvcgetx/modules/cart/views/show_edit_add_cart.dart';
+import 'package:mvcgetx/modules/home/controllers/form_product_argument.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
-import 'package:mvcgetx/modules/home/controllers/product_edit_add_controller.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
 
@@ -13,7 +13,6 @@ class CardProduct extends GetView<ProductController> {
 
   @override
   Widget build(BuildContext context) {
-    final productEditAddController = Get.find<ProductEditAddController>();
     final formattedPrice = NumberFormat.currency(
       locale: 'vi_VN',
       symbol: 'đ',
@@ -132,7 +131,6 @@ class CardProduct extends GetView<ProductController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Tên sản phẩm
                   Text(
                     product.name,
                     maxLines: 2,
@@ -178,10 +176,12 @@ class CardProduct extends GetView<ProductController> {
                           icon: Icons.edit_outlined,
                           color: const Color(0xFF1A3A5C),
                           onTap: () {
-                            productEditAddController.setData(product);
                             Get.toNamed(
                               NameRoute.formProduct,
-                              arguments: {"isEdit": true},
+                              arguments: FormProductArgument(
+                                isEdit: true,
+                                product: product,
+                              ),
                             );
                           },
                         ),

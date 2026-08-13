@@ -29,7 +29,8 @@ class AuthController extends GetxController {
         backgroundColor: Colors.green,
       );
     } catch (e) {
-      Get.snackbar("Lỗi đăng nhập", e.toString().replaceAll("Exception::", ""));
+      String errorMessage = e.toString().replaceFirst('Exception: ', '');
+      Get.snackbar("Lỗi đăng nhập", errorMessage);
     } finally {
       isLoading.value = false;
     }

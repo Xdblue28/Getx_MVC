@@ -166,9 +166,7 @@ void showAddToCartDialog(ProductModel product) {
                       _buildQuantityButton(
                         icon: Icons.add,
                         onTap: currentQty < product.stock
-                            ? () => productController.increaseQuantity(
-                                product.stock,
-                              )
+                            ? () => productController.increaseQuantity(product)
                             : null,
                       ),
                     ],
@@ -178,23 +176,6 @@ void showAddToCartDialog(ProductModel product) {
             ],
           ),
 
-          const SizedBox(height: 8),
-          Obx(() {
-            final subtotal = NumberFormat.currency(
-              locale: 'vi_VN',
-              symbol: 'đ',
-              decimalDigits: 0,
-            ).format(product.price * productController.tempQuantity.value);
-
-            return Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                'Tạm tính: $subtotal',
-                style: const TextStyle(fontSize: 13, color: Color(0xFF8E8E93)),
-              ),
-            );
-          }),
-
           const SizedBox(height: 20),
 
           SizedBox(
@@ -202,11 +183,9 @@ void showAddToCartDialog(ProductModel product) {
             height: 48,
             child: ElevatedButton.icon(
               onPressed: () {
-                productController.addProductToCart(
-                  product,
-                  productController.tempQuantity.value,
-                );
+                final quantity = productController.tempQuantity.value;
                 Get.back();
+                productController.addProductToCart(product, quantity);
               },
               icon: const Icon(Icons.add_shopping_cart, size: 20),
               label: const Text(
