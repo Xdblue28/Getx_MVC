@@ -3,6 +3,7 @@ import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/state_manager.dart';
 import 'package:mvcgetx/modules/category/models/category_model.dart';
+import 'package:mvcgetx/modules/home/controllers/form_product_argument.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 import 'package:mvcgetx/modules/home/repositories/product_repository.dart';
@@ -18,20 +19,12 @@ class ProductEditAddController extends GetxController {
   final isLoading = false.obs;
   final errorMessage = "".obs;
 
-  final addNameProduct = TextEditingController();
-  final addCodeProduct = TextEditingController();
-  final addPriceProduct = TextEditingController();
-  final addStockProduct = TextEditingController();
-  final addDescription = TextEditingController();
-  final addLinkImage = TextEditingController();
-
-  final editStatusProduct = TextEditingController();
-  final editNameProduct = TextEditingController();
-  final editCodeProduct = TextEditingController();
-  final editPriceProduct = TextEditingController();
-  final editStockProduct = TextEditingController();
-  final editDescription = TextEditingController();
-  final editLinkImage = TextEditingController();
+  final nameProduct = TextEditingController();
+  final codeProduct = TextEditingController();
+  final priceProduct = TextEditingController();
+  final stockProduct = TextEditingController();
+  final description = TextEditingController();
+  final linkImage = TextEditingController();
 
   final FocusNode nameProductFocus = FocusNode();
   final FocusNode codeProductFocus = FocusNode();
@@ -43,23 +36,37 @@ class ProductEditAddController extends GetxController {
   final formSelectedCategory = Rxn<CategoryModel>();
   final selectedStatus = 1.obs;
 
-  final addFormKey = GlobalKey<FormState>();
-  final editFormKey = GlobalKey<FormState>();
+  final formKey = GlobalKey<FormState>();
+  bool isEdit = false;
   ProductModel? editingProduct;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _initArguments();
+  }
+
+  void _initArguments() {
+    if (Get.arguments is FormProductArgument) {
+      final args = Get.arguments as FormProductArgument;
+      isEdit = args.isEdit;
+      editingProduct = args.product;
+      if (isEdit && editingProduct != null) {
+        setData(editingProduct!);
+      }
+    } else {
+      isEdit = false;
+    }
+  }
+
   @override
   void onClose() {
-    addNameProduct.dispose();
-    addCodeProduct.dispose();
-    addPriceProduct.dispose();
-    addStockProduct.dispose();
-    addDescription.dispose();
-    addLinkImage.dispose();
-    editNameProduct.dispose();
-    editCodeProduct.dispose();
-    editPriceProduct.dispose();
-    editStockProduct.dispose();
-    editDescription.dispose();
-    editLinkImage.dispose();
+    nameProduct.dispose();
+    codeProduct.dispose();
+    priceProduct.dispose();
+    stockProduct.dispose();
+    description.dispose();
+    linkImage.dispose();
     nameProductFocus.dispose();
     codeProductFocus.dispose();
     priceProductFocus.dispose();
@@ -74,12 +81,12 @@ class ProductEditAddController extends GetxController {
       status: selectedStatus.value,
       create_At: DateTime.now(),
       update_At: DateTime.now(),
-      name: addNameProduct.text.trim(),
-      code: addCodeProduct.text.trim(),
-      price: double.tryParse(addPriceProduct.text.trim()) ?? 0.0,
-      stock: int.tryParse(addStockProduct.text.trim()) ?? 0,
-      description: addDescription.text.trim(),
-      linkImage: addLinkImage.text.trim(),
+      name: nameProduct.text.trim(),
+      code: codeProduct.text.trim(),
+      price: double.tryParse(priceProduct.text.trim()) ?? 0.0,
+      stock: int.tryParse(stockProduct.text.trim()) ?? 0,
+      description: description.text.trim(),
+      linkImage: linkImage.text.trim(),
       category: formSelectedCategory.value,
     );
   }
@@ -90,12 +97,12 @@ class ProductEditAddController extends GetxController {
       status: selectedStatus.value,
       create_At: product.create_At,
       update_At: DateTime.now(),
-      name: editNameProduct.text,
-      code: editCodeProduct.text,
-      price: double.tryParse(editPriceProduct.text.trim()) ?? 0.0,
-      stock: int.tryParse(editStockProduct.text.trim()) ?? 0,
-      description: editDescription.text,
-      linkImage: editLinkImage.text,
+      name: nameProduct.text,
+      code: codeProduct.text,
+      price: double.tryParse(priceProduct.text.trim()) ?? 0.0,
+      stock: int.tryParse(stockProduct.text.trim()) ?? 0,
+      description: description.text,
+      linkImage: linkImage.text,
       category: formSelectedCategory.value,
     );
   }
@@ -137,12 +144,12 @@ class ProductEditAddController extends GetxController {
 
   void setData(ProductModel product) {
     editingProduct = product;
-    editNameProduct.text = product.name;
-    editCodeProduct.text = product.code;
-    editPriceProduct.text = product.price.toString();
-    editStockProduct.text = product.stock.toString();
-    editDescription.text = product.description;
-    editLinkImage.text = product.linkImage;
+    nameProduct.text = product.name;
+    codeProduct.text = product.code;
+    priceProduct.text = product.price.toString();
+    stockProduct.text = product.stock.toString();
+    description.text = product.description;
+    linkImage.text = product.linkImage;
     selectedStatus.value = product.status;
     formSelectedCategory.value = null;
     if (product.category != null) {
@@ -156,12 +163,12 @@ class ProductEditAddController extends GetxController {
   }
 
   void clearForm() {
-    addNameProduct.clear();
-    addCodeProduct.clear();
-    addPriceProduct.clear();
-    addStockProduct.clear();
-    addDescription.clear();
-    addLinkImage.clear();
+    nameProduct.clear();
+    codeProduct.clear();
+    priceProduct.clear();
+    stockProduct.clear();
+    description.clear();
+    linkImage.clear();
     selectedStatus.value = 1;
     formSelectedCategory.value = null;
   }

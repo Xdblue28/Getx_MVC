@@ -16,7 +16,7 @@ class FormProductPage extends GetView<ProductEditAddController> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditProduct = Get.arguments['isEdit'];
+    final isEditProduct = controller.isEdit;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
       appBar: AppBar(
@@ -37,12 +37,10 @@ class FormProductPage extends GetView<ProductEditAddController> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Obx(() {
-            return IgnorePointer(
-              ignoring: controller.isLoading.value,
+            return AbsorbPointer(
+              absorbing: controller.isLoading.value,
               child: Form(
-                key: isEditProduct
-                    ? controller.editFormKey
-                    : controller.addFormKey,
+                key: controller.formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -91,9 +89,7 @@ class FormProductPage extends GetView<ProductEditAddController> {
                           const SizedBox(height: 8),
                           BaseTextfield(
                             config: TextfieldConfigModel(
-                              controller: isEditProduct
-                                  ? controller.editNameProduct
-                                  : controller.addNameProduct,
+                              controller: controller.nameProduct,
                               hintText: 'Nhập tên sản phẩm',
                               isPassword: false,
                               validator: (value) =>
@@ -108,9 +104,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
                           const SizedBox(height: 8),
                           BaseTextfield(
                             config: TextfieldConfigModel(
-                              controller: isEditProduct
-                                  ? controller.editCodeProduct
-                                  : controller.addCodeProduct,
+                              controller: controller.codeProduct,
+
                               hintText: 'Nhập mã sản phẩm (VD: SP001)',
                               isPassword: false,
                               validator: (value) =>
@@ -131,9 +126,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
                                     const SizedBox(height: 8),
                                     BaseTextfield(
                                       config: TextfieldConfigModel(
-                                        controller: isEditProduct
-                                            ? controller.editPriceProduct
-                                            : controller.addPriceProduct,
+                                        controller: controller.priceProduct,
+
                                         hintText: '0',
                                         isPassword: false,
                                         validator: (value) =>
@@ -162,9 +156,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
                                     const SizedBox(height: 8),
                                     BaseTextfield(
                                       config: TextfieldConfigModel(
-                                        controller: isEditProduct
-                                            ? controller.editStockProduct
-                                            : controller.addStockProduct,
+                                        controller: controller.stockProduct,
+
                                         hintText: '0',
                                         isPassword: false,
                                         validator: (value) =>
@@ -199,9 +192,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
                           const SizedBox(height: 8),
                           BaseTextfield(
                             config: TextfieldConfigModel(
-                              controller: isEditProduct
-                                  ? controller.editDescription
-                                  : controller.addDescription,
+                              controller: controller.description,
+
                               hintText: 'Nhập mô tả sản phẩm...',
                               isPassword: false,
                               validator: (value) =>
@@ -216,9 +208,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
                           const SizedBox(height: 8),
                           BaseTextfield(
                             config: TextfieldConfigModel(
-                              controller: isEditProduct
-                                  ? controller.editLinkImage
-                                  : controller.addLinkImage,
+                              controller: controller.linkImage,
+
                               hintText: 'Đưa ảnh vô đây',
                               isPassword: false,
                               validator: (value) =>
@@ -228,7 +219,7 @@ class FormProductPage extends GetView<ProductEditAddController> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          _buildImagePreview(context, isEditProduct),
+                          _buildImagePreview(context),
                         ],
                       ),
                     ),
@@ -241,9 +232,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
                               : 'Tạo sản phẩm',
                           isLoading: controller.isLoading.value,
                           onpress: () {
-                            final formKey = isEditProduct
-                                ? controller.editFormKey
-                                : controller.addFormKey;
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            final formKey = controller.formKey;
                             if (formKey.currentState!.validate()) {
                               if (controller.formSelectedCategory.value ==
                                   null) {
@@ -390,11 +380,10 @@ class FormProductPage extends GetView<ProductEditAddController> {
     });
   }
 
-  Widget _buildImagePreview(BuildContext context, isEditProduct) {
+  Widget _buildImagePreview(BuildContext context) {
     return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: isEditProduct
-          ? controller.editLinkImage
-          : controller.addLinkImage,
+      valueListenable: controller.linkImage,
+
       builder: (context, value, child) {
         if (value.text.isEmpty) {
           return const SizedBox.shrink();

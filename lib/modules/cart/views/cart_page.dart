@@ -11,143 +11,160 @@ class CartPage extends GetView<CartController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
-      appBar: AppBar(
-        title: const Text(
-          'Giỏ hàng',
-          style: TextStyle(fontWeight: FontWeight.w700),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        Get.back(result: controller.cartItems.toList());
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F6FA),
+        appBar: AppBar(
+          title: const Text(
+            'Giỏ hàng',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          leading: IconButton(
+            onPressed: () {
+              Get.back(result: controller.cartItems.toList());
+            },
+            icon: const Icon(Icons.arrow_back),
+          ),
+
+          backgroundColor: const Color(0xFF1A3A5C),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          actions: [
+            Obx(() {
+              if (controller.cartItems.isEmpty) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.delete_sweep_outlined),
+                tooltip: 'Xóa toàn bộ giỏ hàng',
+                onPressed: () {
+                  Get.defaultDialog(
+                    title: 'Xóa giỏ hàng',
+                    middleText:
+                        'Bạn có chắc muốn xóa tất cả sản phẩm trong giỏ?',
+                    textConfirm: 'Xóa tất cả',
+                    textCancel: 'Hủy',
+                    confirmTextColor: Colors.white,
+                    buttonColor: Colors.redAccent,
+                    onConfirm: () {
+                      controller.clearCart();
+                      Get.back();
+                    },
+                  );
+                },
+              );
+            }),
+          ],
         ),
-        backgroundColor: const Color(0xFF1A3A5C),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        actions: [
-          Obx(() {
-            if (controller.cartItems.isEmpty) return const SizedBox.shrink();
-            return IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined),
-              tooltip: 'Xóa toàn bộ giỏ hàng',
-              onPressed: () {
-                Get.defaultDialog(
-                  title: 'Xóa giỏ hàng',
-                  middleText: 'Bạn có chắc muốn xóa tất cả sản phẩm trong giỏ?',
-                  textConfirm: 'Xóa tất cả',
-                  textCancel: 'Hủy',
-                  confirmTextColor: Colors.white,
-                  buttonColor: Colors.redAccent,
-                  onConfirm: () {
-                    controller.clearCart();
-                    Get.back();
-                  },
-                );
-              },
+        body: Obx(() {
+          if (controller.cartItems.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Giỏ hàng của bạn đang trống',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A3A5C),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             );
-          }),
-        ],
-      ),
-      body: Obx(() {
-        if (controller.cartItems.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+            itemCount: controller.cartItems.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final item = controller.cartItems[index];
+              return _buildCartItemCard(item);
+            },
+          );
+        }),
+        bottomSheet: Obx(() {
+          if (controller.cartItems.isEmpty) return const SizedBox.shrink();
+          final formattedTotal = NumberFormat.currency(
+            locale: 'vi_VN',
+            symbol: 'đ',
+            decimalDigits: 0,
+          ).format(controller.totalPrice);
+
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 15,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              child: Row(
                 children: [
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Giỏ hàng của bạn đang trống',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A3A5C),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tổng tiền (${controller.totalItems} sp)',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF8E8E93),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          formattedTotal,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFE53935),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 150,
+                    child: BaseButton(
+                      config: ButtonConfigModel(
+                        text: 'Thanh toán',
+                        onpress: () {
+                          Get.snackbar(
+                            "Thông báo",
+                            "Chức năng thanh toán đang được phát triển!",
+                            snackPosition: SnackPosition.BOTTOM,
+                            backgroundColor: const Color(0xFF1A3A5C),
+                            colorText: Colors.white,
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           );
-        }
-
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-          itemCount: controller.cartItems.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final item = controller.cartItems[index];
-            return _buildCartItemCard(item);
-          },
-        );
-      }),
-      bottomSheet: Obx(() {
-        if (controller.cartItems.isEmpty) return const SizedBox.shrink();
-        final formattedTotal = NumberFormat.currency(
-          locale: 'vi_VN',
-          symbol: 'đ',
-          decimalDigits: 0,
-        ).format(controller.totalPrice);
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 15,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Tổng tiền (${controller.totalItems} sp)',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF8E8E93),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        formattedTotal,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFFE53935),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 150,
-                  child: BaseButton(
-                    config: ButtonConfigModel(
-                      text: 'Thanh toán',
-                      onpress: () {
-                        Get.snackbar(
-                          "Thông báo",
-                          "Chức năng thanh toán đang được phát triển!",
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: const Color(0xFF1A3A5C),
-                          colorText: Colors.white,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }),
+        }),
+      ),
     );
   }
 

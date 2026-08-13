@@ -1,40 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:mvcgetx/core/widgets/models/textfield_config_model.dart';
 
-class BaseTextfield extends StatelessWidget {
+class BaseTextfield extends StatefulWidget {
   final TextfieldConfigModel config;
   const BaseTextfield({Key? key, required this.config}) : super(key: key);
 
   @override
+  State<BaseTextfield> createState() => _BaseTextFieldState();
+}
+
+class _BaseTextFieldState extends State<BaseTextfield> {
+  final GlobalKey<FormFieldState> _keyfield = GlobalKey<FormFieldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.config.focusNode?.addListener(onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    widget.config.focusNode?.removeListener(onFocusChange);
+    super.dispose();
+  }
+
+  void onFocusChange() {
+    if (widget.config.focusNode?.hasFocus == true) {
+      if (_keyfield.currentState?.hasError ?? false) {
+        _keyfield.currentState?.reset();
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextFormField(
-      controller: config.controller,
-      obscureText: config.isPassword,
-      validator: config.validator,
-      keyboardType: config.keyboardType,
-      maxLines: config.maxLines,
-      focusNode: config.focusNode,
+      key: _keyfield,
+      controller: widget.config.controller,
+      obscureText: widget.config.isPassword,
+      validator: widget.config.validator,
+      keyboardType: widget.config.keyboardType,
+      maxLines: widget.config.maxLines,
+      focusNode: widget.config.focusNode,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       onFieldSubmitted: (value) {
-        FocusScope.of(context).requestFocus(config.nextFocusNode);
+        if (widget.config.nextFocusNode != null) {
+          FocusScope.of(context).requestFocus(widget.config.nextFocusNode);
+        } else {
+          FocusScope.of(context).unfocus();
+        }
       },
       inputFormatters: [],
 
-      style: TextStyle(fontSize: config.fontSize),
+      style: TextStyle(fontSize: widget.config.fontSize),
       decoration: InputDecoration(
-        prefixIcon: config.prefixIcon != null
+        prefixIcon: widget.config.prefixIcon != null
             ? Icon(
-                config.prefixIcon,
-                color: config.prefixIconColor,
-                size: config.prefixIconSize,
+                widget.config.prefixIcon,
+                color: widget.config.prefixIconColor,
+                size: widget.config.prefixIconSize,
               )
             : null,
-        hintText: config.hintText,
+        hintText: widget.config.hintText,
         hintStyle: TextStyle(
-          color: config.hintColor,
-          fontSize: config.fontSize,
+          color: widget.config.hintColor,
+          fontSize: widget.config.fontSize,
         ),
         filled: true,
-        fillColor: config.fillColor,
+        fillColor: widget.config.fillColor,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
