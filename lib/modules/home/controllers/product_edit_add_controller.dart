@@ -3,14 +3,19 @@ import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/state_manager.dart';
 import 'package:mvcgetx/modules/category/models/category_model.dart';
-import 'package:mvcgetx/modules/home/controllers/form_product_argument.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 import 'package:mvcgetx/modules/home/repositories/product_repository.dart';
 
 class ProductEditAddController extends GetxController {
   final IProductRepository _repo;
-  ProductEditAddController({required this._repo});
+  final bool isEdit;
+  final ProductModel? editingProduct;
+  ProductEditAddController({
+    required this._repo,
+    this.editingProduct,
+    this.isEdit = false,
+  });
 
   final ProductController _productController = Get.find<ProductController>();
 
@@ -35,27 +40,12 @@ class ProductEditAddController extends GetxController {
 
   final formSelectedCategory = Rxn<CategoryModel>();
   final selectedStatus = 1.obs;
-
   final formKey = GlobalKey<FormState>();
-  bool isEdit = false;
-  ProductModel? editingProduct;
-
   @override
   void onInit() {
     super.onInit();
-    _initArguments();
-  }
-
-  void _initArguments() {
-    if (Get.arguments is FormProductArgument) {
-      final args = Get.arguments as FormProductArgument;
-      isEdit = args.isEdit;
-      editingProduct = args.product;
-      if (isEdit && editingProduct != null) {
-        setData(editingProduct!);
-      }
-    } else {
-      isEdit = false;
+    if (isEdit && editingProduct != null) {
+      setData(editingProduct!);
     }
   }
 
@@ -97,8 +87,8 @@ class ProductEditAddController extends GetxController {
       status: selectedStatus.value,
       create_At: product.create_At,
       update_At: DateTime.now(),
-      name: nameProduct.text,
-      code: codeProduct.text,
+      name: nameProduct.text.trim(),
+      code: codeProduct.text.trim(),
       price: double.tryParse(priceProduct.text.trim()) ?? 0.0,
       stock: int.tryParse(stockProduct.text.trim()) ?? 0,
       description: description.text,
@@ -143,7 +133,6 @@ class ProductEditAddController extends GetxController {
   }
 
   void setData(ProductModel product) {
-    editingProduct = product;
     nameProduct.text = product.name;
     codeProduct.text = product.code;
     priceProduct.text = product.price.toString();

@@ -300,14 +300,4 @@ class ProductController extends GetxController {
     final int realCanAdd = product.stock - (tempCount + cartCount);
     return realCanAdd;
   }
-
-  handleCategoryArgument() {
-    final dynamic args = Get.arguments;
-    if (args is Map && args.containsKey('categories')) {
-      final list = (args['categories'] as List?)?.cast<CategoryModel>();
-      if (list != null) {
-        categories.assignAll(list);
-      }
-    }
-  }
 }

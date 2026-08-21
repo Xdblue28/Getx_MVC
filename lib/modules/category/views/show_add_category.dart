@@ -6,6 +6,7 @@ import 'package:mvcgetx/core/widgets/models/button_config_model.dart';
 import 'package:mvcgetx/core/widgets/models/textfield_config_model.dart';
 import 'package:mvcgetx/modules/category/controllers/category_controller.dart';
 import 'package:mvcgetx/modules/category/utils/category_validator.dart';
+import 'package:mvcgetx/modules/home/views/BaseLoadingOverlay.dart';
 
 class ShowAddCategory extends GetView<CategoryController> {
   const ShowAddCategory({super.key});
@@ -25,8 +26,8 @@ class ShowAddCategory extends GetView<CategoryController> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Obx(() {
-        return AbsorbPointer(
-          absorbing: controller.isLoading.value,
+        return BaseAbsorbPointer(
+          isLoading: controller.isLoading.value,
           child: Column(
             children: [
               Container(

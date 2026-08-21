@@ -6,7 +6,9 @@ import 'package:mvcgetx/modules/home/models/product_model.dart';
 
 class CartController extends GetxController {
   final cartItems = <CartModel>[].obs;
-
+  final List<CartModel> newCartList;
+  final List<int> deletedIds;
+  CartController({this.newCartList = const [], this.deletedIds = const []});
   late Box _cartBox;
   int get totalItems => cartItems.length;
   double get totalPrice => cartItems.fold<double>(
@@ -28,10 +30,7 @@ class CartController extends GetxController {
   }
 
   void handleAgurment() {
-    final Map<String, dynamic>? args = Get.arguments as Map<String, dynamic>?;
-    if (args == null) return;
-    final List<CartModel> newCartList = args['tempList'] ?? [];
-    final List<int> deletedIds = args['deletedIds'] ?? [];
+    if (deletedIds.isEmpty && newCartList.isEmpty) return;
     bool isChanged = false;
     if (deletedIds.isNotEmpty) {
       cartItems.removeWhere((item) => deletedIds.contains(item.id));
