@@ -10,6 +10,7 @@ import 'package:mvcgetx/core/widgets/models/textfield_config_model.dart';
 import 'package:mvcgetx/modules/category/controllers/category_controller.dart';
 import 'package:mvcgetx/modules/home/controllers/product_edit_add_controller.dart';
 import 'package:mvcgetx/modules/home/utils/products_validator.dart';
+import 'package:mvcgetx/modules/home/views/BaseLoadingOverlay.dart';
 
 class FormProductPage extends GetView<ProductEditAddController> {
   FormProductPage({super.key});
@@ -37,8 +38,8 @@ class FormProductPage extends GetView<ProductEditAddController> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Obx(() {
-            return AbsorbPointer(
-              absorbing: controller.isLoading.value,
+            return BaseAbsorbPointer(
+              isLoading: controller.isLoading.value,
               child: Form(
                 key: controller.formKey,
                 child: Column(

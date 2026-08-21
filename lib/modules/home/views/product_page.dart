@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:mvcgetx/modules/cart/arguments/cart_argument.dart';
 import 'package:mvcgetx/modules/category/views/show_add_category.dart';
-import 'package:mvcgetx/modules/home/controllers/form_product_argument.dart';
+import 'package:mvcgetx/modules/home/arguments/form_product_argument.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/views/card_product.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
@@ -72,10 +73,10 @@ class ProductPage extends GetView<ProductController> {
                   controller.tempCartList.clear();
                   final result = await Get.toNamed(
                     NameRoute.cart,
-                    arguments: {
-                      'tempList': tempList,
-                      'deletedIds': controller.tempCartDeleteList.toList(),
-                    },
+                    arguments: CartArgument(
+                      tempList: tempList,
+                      deleteIds: controller.tempCartDeleteList.toList(),
+                    ),
                   );
                   controller.updateCartFromBack(result);
                 },
@@ -243,6 +244,7 @@ class ProductPage extends GetView<ProductController> {
       onPressed: () {
         Get.toNamed(
           NameRoute.formProduct,
+          // arguments: FormProductArgument(isEdit: false),
           arguments: FormProductArgument(isEdit: false),
         );
       },

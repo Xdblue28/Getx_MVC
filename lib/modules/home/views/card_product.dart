@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:mvcgetx/modules/cart/views/show_edit_add_cart.dart';
-import 'package:mvcgetx/modules/home/controllers/form_product_argument.dart';
+import 'package:mvcgetx/modules/home/arguments/form_product_argument.dart';
 import 'package:mvcgetx/modules/home/controllers/product_controller.dart';
 import 'package:mvcgetx/modules/home/models/product_model.dart';
 import 'package:mvcgetx/modules/routes/name_route.dart';
